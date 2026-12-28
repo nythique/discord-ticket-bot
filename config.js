@@ -1,16 +1,18 @@
 
+require('dotenv').config();
+
+function required(name) {
+    const value = process.env[name]?.trim();
+    if (!value) {
+        throw new Error(`Configuration manquante : ${name}`);
+    }
+    return value;
+}
+
 module.exports = {
-    
-    // Le token défini dans une variable d'environnement pour la sécurité
-    token: process.env.TOKEN,
-
-    panelImage: "IMAGE DU PANEL",
-
-    commands: "DECLANCHEUR DU PANEL",
-
-    statuts: "LE STATUT DU BOT",
-
-    plannig: "PROGRAMME DU STAFF",
-
-
+    token: required('TOKEN'),
+    panelImage: process.env.PANEL_IMAGE || 'IMAGE DU PANEL',
+    commands: process.env.PANEL_COMMAND || 'DECLANCHEUR DU PANEL',
+    statuts: process.env.BOT_STATUS || 'Support',
+    plannig: process.env.STAFF_SCHEDULE || 'Programme non configure',
 };
