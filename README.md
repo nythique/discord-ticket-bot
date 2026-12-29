@@ -55,6 +55,14 @@ node main.js
 
 ---
 
+## 🧱 Architecture
+
+- `main.js` initialise le client Discord et traite les interactions.
+- `config.js` centralise les paramètres chargés depuis l'environnement.
+- `package.json` décrit les dépendances et commandes npm du projet.
+- `.env.example` fournit un modèle de configuration local.
+
+---
 
 ## 🔒 Conseils de sécurité
 - **Ne partagez jamais votre token Discord publiquement !**
