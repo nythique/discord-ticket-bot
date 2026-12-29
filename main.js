@@ -1,6 +1,6 @@
-const { 
-    Client, GatewayIntentBits, EmbedBuilder, ActionRowBuilder, 
-    StringSelectMenuBuilder, ActivityType 
+const {
+    Client, GatewayIntentBits, EmbedBuilder, ActionRowBuilder,
+    StringSelectMenuBuilder, ActivityType, ChannelType
 } = require('discord.js');
 const config = require('./config.js');
 const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent] });
@@ -11,7 +11,7 @@ client.once('ready', () => {
     console.log(`Connecté en tant que ${client.user.tag}`);
     client.user.setPresence({
         activities: [{ name: STATUTS, type: ActivityType.Listening }],
-        status: 'dnd', 
+        status: 'dnd',
     });
 });
 
@@ -36,7 +36,7 @@ client.on('interactionCreate', async (interaction) => {
                 name: `ticket-${interaction.user.username}`,
                 autoArchiveDuration: 60,
                 reason: 'Ticket support',
-                type: 12 // ChannelType.PrivateThread
+                type: ChannelType.PrivateThread
             });
             // Donne l'accès au créateur du ticket (normalement automatique, mais on le force)
             await thread.members.add(interaction.user.id);
@@ -120,7 +120,7 @@ client.on('messageCreate', async (message) => {
 
         const embed = new EmbedBuilder()
             .setTitle('Support')
-            .setColor('#808080') 
+            .setColor('#808080')
             .setImage(config.panelImage);
 
         // Menu de sélection pour le recrutement
