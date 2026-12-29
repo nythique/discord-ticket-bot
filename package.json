@@ -2,5 +2,17 @@
   "dependencies": {
     "discord.js": "^14.18.0",
     "dotenv": "^16.6.1"
+  },
+  "scripts": {
+    "start": "node main.js",
+    "dev": "node --watch main.js",
+    "check": "node --check main.js",
+    "test": "node --test"
+  },
+  "name": "discord-ticket-bot",
+  "private": true,
+  "description": "Discord support ticket and recruitment bot",
+  "engines": {
+    "node": ">=18"
   }
 }
