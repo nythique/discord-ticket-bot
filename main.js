@@ -8,6 +8,7 @@ const TOKEN = config.token;
 const STATUTS = config.statuts
 const log = (...args) => console.log(new Date().toISOString(), ...args);
 const activeTickets = new Set();
+const activeTicketThreads = new Map();
 
 client.once('ready', () => {
     log(`Connecté en tant que ${client.user.tag}`);
@@ -19,6 +20,24 @@ client.once('ready', () => {
 
 client.on('error', (error) => {
     console.error('Erreur du client Discord :', error);
+});
+
+client.on('threadDelete', (thread) => {
+    const userId = activeTicketThreads.get(thread.id);
+    if (userId) {
+        activeTickets.delete(userId);
+        activeTicketThreads.delete(thread.id);
+    }
+});
+
+client.on('threadUpdate', (oldThread, newThread) => {
+    if (!oldThread.archived && newThread.archived) {
+        const userId = activeTicketThreads.get(newThread.id);
+        if (userId) {
+            activeTickets.delete(userId);
+            activeTicketThreads.delete(newThread.id);
+        }
+    }
 });
 
 client.on('interactionCreate', async (interaction) => {
@@ -58,6 +77,7 @@ client.on('interactionCreate', async (interaction) => {
 
             await thread.send(`Bonjour ${interaction.user}, merci d'expliquer clairement votre demande. Un membre du staff va vous répondre ici.`);
             activeTickets.add(interaction.user.id);
+            activeTicketThreads.set(thread.id, interaction.user.id);
             await interaction.reply({ content: "Votre ticket a été créé !", ephemeral: true });
         } else if (interaction.values[0] === 'faq') {
             const faqEmbed = new EmbedBuilder()
