@@ -1,6 +1,6 @@
 const {
     Client, GatewayIntentBits, EmbedBuilder, ActionRowBuilder,
-    StringSelectMenuBuilder, ActivityType
+    StringSelectMenuBuilder, ActivityType, ChannelType
 } = require('discord.js');
 const config = require('./config.js');
 const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent] });
@@ -41,7 +41,7 @@ client.on('interactionCreate', async (interaction) => {
                 name: `ticket-${interaction.user.username}`,
                 autoArchiveDuration: 60,
                 reason: 'Ticket support',
-                type: 12 // ChannelType.PrivateThread
+                type: ChannelType.PrivateThread
             });
             // Donne l'accès au créateur du ticket (normalement automatique, mais on le force)
             await thread.members.add(interaction.user.id);
