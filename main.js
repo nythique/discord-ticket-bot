@@ -1,6 +1,6 @@
 const {
     Client, GatewayIntentBits, EmbedBuilder, ActionRowBuilder,
-    StringSelectMenuBuilder, ActivityType, ChannelType
+    StringSelectMenuBuilder, ActivityType, ChannelType, PermissionFlagsBits
 } = require('discord.js');
 const config = require('./config.js');
 const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent] });
@@ -37,6 +37,11 @@ client.on('interactionCreate', async (interaction) => {
                 await interaction.reply({ content: "Erreur : impossible de créer un ticket ici. Utilise cette commande dans un salon textuel du serveur.", ephemeral: true });
                 return;
       }
+            const requiredPermissions = [PermissionFlagsBits.CreatePrivateThreads, PermissionFlagsBits.ManageThreads];
+            if (!interaction.guild.members.me?.permissions.has(requiredPermissions)) {
+                await interaction.reply({ content: "Erreur : le bot manque des permissions pour créer et gérer les tickets privés.", ephemeral: true });
+                return;
+            }
             const thread = await interaction.channel.threads.create({
                 name: `ticket-${interaction.user.username}`,
                 autoArchiveDuration: 60,
