@@ -60,8 +60,15 @@ client.on('interactionCreate', async (interaction) => {
             activeTickets.add(interaction.user.id);
             await interaction.reply({ content: "Votre ticket a été créé !", ephemeral: true });
         } else if (interaction.values[0] === 'faq') {
+            const faqEmbed = new EmbedBuilder()
+                .setTitle('FAQ Support')
+                .setColor('#808080')
+                .addFields(
+                    { name: 'Horaires', value: 'Les tickets sont traités du lundi au vendredi.' },
+                    { name: 'Délais', value: 'Merci de patienter après votre demande.' }
+                );
             await interaction.reply({
-                content: `FAQ :\n- Les tickets sont traités du lundi au vendredi.\n- Merci de patienter après votre demande.`,
+                embeds: [faqEmbed],
                 ephemeral: true
             });
         }
