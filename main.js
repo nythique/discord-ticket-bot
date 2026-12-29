@@ -60,25 +60,28 @@ client.on('interactionCreate', async (interaction) => {
             ) {
                 await interaction.reply({ content: "Erreur : impossible de créer un ticket ici. Utilise cette commande dans un salon textuel du serveur.", ephemeral: true });
                 return;
-      }
+            }
             const requiredPermissions = [PermissionFlagsBits.CreatePrivateThreads, PermissionFlagsBits.ManageThreads];
             if (!interaction.guild.members.me?.permissions.has(requiredPermissions)) {
                 await interaction.reply({ content: "Erreur : le bot manque des permissions pour créer et gérer les tickets privés.", ephemeral: true });
                 return;
             }
-            const thread = await interaction.channel.threads.create({
-                name: `ticket-${interaction.user.username}`,
-                autoArchiveDuration: 60,
-                reason: 'Ticket support',
-                type: ChannelType.PrivateThread
-            });
-            // Donne l'accès au créateur du ticket (normalement automatique, mais on le force)
-            await thread.members.add(interaction.user.id);
-
-            await thread.send(`Bonjour ${interaction.user}, merci d'expliquer clairement votre demande. Un membre du staff va vous répondre ici.`);
-            activeTickets.add(interaction.user.id);
-            activeTicketThreads.set(thread.id, interaction.user.id);
-            await interaction.reply({ content: "Votre ticket a été créé !", ephemeral: true });
+            try {
+                const thread = await interaction.channel.threads.create({
+                    name: `ticket-${interaction.user.username}`,
+                    autoArchiveDuration: 60,
+                    reason: 'Ticket support',
+                    type: ChannelType.PrivateThread
+                });
+                await thread.members.add(interaction.user.id);
+                await thread.send(`Bonjour ${interaction.user}, merci d'expliquer clairement votre demande. Un membre du staff va vous répondre ici.`);
+                activeTickets.add(interaction.user.id);
+                activeTicketThreads.set(thread.id, interaction.user.id);
+                await interaction.reply({ content: "Votre ticket a été créé !", ephemeral: true });
+            } catch (error) {
+                console.error('Erreur lors de la création du ticket :', error);
+                await interaction.reply({ content: "Erreur : impossible de créer le ticket pour le moment.", ephemeral: true });
+            }
         } else if (interaction.values[0] === 'faq') {
             const faqEmbed = new EmbedBuilder()
                 .setTitle('FAQ Support')
