@@ -7,5 +7,11 @@
     "start": "node main.js",
     "dev": "node --watch main.js",
     "check": "node --check main.js"
+  },
+  "name": "discord-ticket-bot",
+  "private": true,
+  "description": "Discord support ticket and recruitment bot",
+  "engines": {
+    "node": ">=18"
   }
 }
