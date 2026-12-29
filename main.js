@@ -1,6 +1,6 @@
-const { 
-    Client, GatewayIntentBits, EmbedBuilder, ActionRowBuilder, 
-    StringSelectMenuBuilder, ActivityType 
+const {
+    Client, GatewayIntentBits, EmbedBuilder, ActionRowBuilder,
+    StringSelectMenuBuilder, ActivityType
 } = require('discord.js');
 const config = require('./config.js');
 const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent] });
@@ -11,7 +11,7 @@ client.once('ready', () => {
     console.log(`Connecté en tant que ${client.user.tag}`);
     client.user.setPresence({
         activities: [{ name: STATUTS, type: ActivityType.Listening }],
-        status: 'dnd', 
+        status: 'dnd',
     });
 });
 
@@ -44,8 +44,15 @@ client.on('interactionCreate', async (interaction) => {
             await thread.send(`Bonjour ${interaction.user}, merci d'expliquer clairement votre demande. Un membre du staff va vous répondre ici.`);
             await interaction.reply({ content: "Votre ticket a été créé !", ephemeral: true });
         } else if (interaction.values[0] === 'faq') {
+            const faqEmbed = new EmbedBuilder()
+                .setTitle('FAQ Support')
+                .setColor('#808080')
+                .addFields(
+                    { name: 'Horaires', value: 'Les tickets sont traités du lundi au vendredi.' },
+                    { name: 'Délais', value: 'Merci de patienter après votre demande.' }
+                );
             await interaction.reply({
-                content: `FAQ :\n- Les tickets sont traités du lundi au vendredi.\n- Merci de patienter après votre demande.`,
+                embeds: [faqEmbed],
                 ephemeral: true
             });
         }
@@ -120,7 +127,7 @@ client.on('messageCreate', async (message) => {
 
         const embed = new EmbedBuilder()
             .setTitle('Support')
-            .setColor('#808080') 
+            .setColor('#808080')
             .setImage(config.panelImage);
 
         // Menu de sélection pour le recrutement
