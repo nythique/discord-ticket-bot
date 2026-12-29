@@ -7,6 +7,7 @@ const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBit
 const TOKEN = config.token;
 const STATUTS = config.statuts
 const log = (...args) => console.log(new Date().toISOString(), ...args);
+const activeTickets = new Set();
 
 client.once('ready', () => {
     log(`Connecté en tant que ${client.user.tag}`);
@@ -24,6 +25,10 @@ client.on('interactionCreate', async (interaction) => {
     // Menu de sélection pour la création de ticket/support
     if (interaction.isStringSelectMenu() && interaction.customId === 'support_select') {
         if (interaction.values[0] === 'ticket') {
+            if (activeTickets.has(interaction.user.id)) {
+                await interaction.reply({ content: "Vous avez déjà un ticket ouvert. Merci de continuer dans celui-ci.", ephemeral: true });
+                return;
+            }
             // Création d'un thread privé pour le ticket
             if (!interaction.channel || !interaction.guild) {
                 await interaction.reply({ content: "Erreur : impossible de créer un ticket ici.", ephemeral: true });
@@ -52,6 +57,7 @@ client.on('interactionCreate', async (interaction) => {
             await thread.members.add(interaction.user.id);
 
             await thread.send(`Bonjour ${interaction.user}, merci d'expliquer clairement votre demande. Un membre du staff va vous répondre ici.`);
+            activeTickets.add(interaction.user.id);
             await interaction.reply({ content: "Votre ticket a été créé !", ephemeral: true });
         } else if (interaction.values[0] === 'faq') {
             await interaction.reply({
