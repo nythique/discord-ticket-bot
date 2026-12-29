@@ -16,6 +16,10 @@ client.once('ready', () => {
     });
 });
 
+client.on('error', (error) => {
+    console.error('Erreur du client Discord :', error);
+});
+
 client.on('interactionCreate', async (interaction) => {
     // Menu de sélection pour la création de ticket/support
     if (interaction.isStringSelectMenu() && interaction.customId === 'support_select') {
@@ -174,4 +178,7 @@ client.on('messageCreate', async (message) => {
     }
 });
 
-client.login(TOKEN);
+client.login(TOKEN).catch((error) => {
+    console.error('Impossible de connecter le bot Discord :', error);
+    process.exitCode = 1;
+});
