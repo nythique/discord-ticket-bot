@@ -1,17 +1,18 @@
-const { 
-    Client, GatewayIntentBits, EmbedBuilder, ActionRowBuilder, 
-    StringSelectMenuBuilder, ActivityType 
+const {
+    Client, GatewayIntentBits, EmbedBuilder, ActionRowBuilder,
+    StringSelectMenuBuilder, ActivityType
 } = require('discord.js');
 const config = require('./config.js');
 const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent] });
 const TOKEN = config.token;
 const STATUTS = config.statuts
+const activeTickets = new Set();
 
 client.once('ready', () => {
     console.log(`Connecté en tant que ${client.user.tag}`);
     client.user.setPresence({
         activities: [{ name: STATUTS, type: ActivityType.Listening }],
-        status: 'dnd', 
+        status: 'dnd',
     });
 });
 
@@ -19,6 +20,10 @@ client.on('interactionCreate', async (interaction) => {
     // Menu de sélection pour la création de ticket/support
     if (interaction.isStringSelectMenu() && interaction.customId === 'support_select') {
         if (interaction.values[0] === 'ticket') {
+            if (activeTickets.has(interaction.user.id)) {
+                await interaction.reply({ content: "Vous avez déjà un ticket ouvert. Merci de continuer dans celui-ci.", ephemeral: true });
+                return;
+            }
             // Création d'un thread privé pour le ticket
             if (!interaction.channel || !interaction.guild) {
                 await interaction.reply({ content: "Erreur : impossible de créer un ticket ici.", ephemeral: true });
@@ -42,6 +47,7 @@ client.on('interactionCreate', async (interaction) => {
             await thread.members.add(interaction.user.id);
 
             await thread.send(`Bonjour ${interaction.user}, merci d'expliquer clairement votre demande. Un membre du staff va vous répondre ici.`);
+            activeTickets.add(interaction.user.id);
             await interaction.reply({ content: "Votre ticket a été créé !", ephemeral: true });
         } else if (interaction.values[0] === 'faq') {
             await interaction.reply({
@@ -120,7 +126,7 @@ client.on('messageCreate', async (message) => {
 
         const embed = new EmbedBuilder()
             .setTitle('Support')
-            .setColor('#808080') 
+            .setColor('#808080')
             .setImage(config.panelImage);
 
         // Menu de sélection pour le recrutement
