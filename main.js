@@ -1,6 +1,6 @@
-const { 
-    Client, GatewayIntentBits, EmbedBuilder, ActionRowBuilder, 
-    StringSelectMenuBuilder, ActivityType 
+const {
+    Client, GatewayIntentBits, EmbedBuilder, ActionRowBuilder,
+    StringSelectMenuBuilder, ActivityType, PermissionFlagsBits
 } = require('discord.js');
 const config = require('./config.js');
 const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent] });
@@ -11,7 +11,7 @@ client.once('ready', () => {
     console.log(`Connecté en tant que ${client.user.tag}`);
     client.user.setPresence({
         activities: [{ name: STATUTS, type: ActivityType.Listening }],
-        status: 'dnd', 
+        status: 'dnd',
     });
 });
 
@@ -32,6 +32,11 @@ client.on('interactionCreate', async (interaction) => {
                 await interaction.reply({ content: "Erreur : impossible de créer un ticket ici. Utilise cette commande dans un salon textuel du serveur.", ephemeral: true });
                 return;
       }
+            const requiredPermissions = [PermissionFlagsBits.CreatePrivateThreads, PermissionFlagsBits.ManageThreads];
+            if (!interaction.guild.members.me?.permissions.has(requiredPermissions)) {
+                await interaction.reply({ content: "Erreur : le bot manque des permissions pour créer et gérer les tickets privés.", ephemeral: true });
+                return;
+            }
             const thread = await interaction.channel.threads.create({
                 name: `ticket-${interaction.user.username}`,
                 autoArchiveDuration: 60,
@@ -120,7 +125,7 @@ client.on('messageCreate', async (message) => {
 
         const embed = new EmbedBuilder()
             .setTitle('Support')
-            .setColor('#808080') 
+            .setColor('#808080')
             .setImage(config.panelImage);
 
         // Menu de sélection pour le recrutement
