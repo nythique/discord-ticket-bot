@@ -32,14 +32,21 @@ npm install
 ```
 
 ### 3. Configuration
-1. **Sécurisez votre token !**
-   - Ouvrez `config.js` et remplacez la valeur de `token` par celui de votre bot Discord.
-   - Personnalisez les autres champs (`panelImage`, `commands`, `statuts`, `plannig`) selon vos besoins.
-2. **(Optionnel)** Utilisez un fichier `.env` pour stocker le token et modifiez `config.js` pour le lire depuis `process.env.TOKEN`.
+Copiez `.env.example` vers `.env`, puis renseignez les valeurs locales :
+
+```env
+TOKEN=votre_token_discord
+PANEL_IMAGE=https://example.com/panel.png
+PANEL_COMMAND=!support
+BOT_STATUS=Support
+STAFF_SCHEDULE=Du lundi au vendredi
+```
+
+Ne commitez jamais le fichier `.env`. Consultez les paramètres disponibles dans `config.js` pour les valeurs utilisées par le bot.
 
 ### 4. Lancement
 ```bash
-node main.js
+npm start
 ```
 
 ---
