@@ -1,17 +1,18 @@
-const { 
-    Client, GatewayIntentBits, EmbedBuilder, ActionRowBuilder, 
-    StringSelectMenuBuilder, ActivityType 
+const {
+    Client, GatewayIntentBits, EmbedBuilder, ActionRowBuilder,
+    StringSelectMenuBuilder, ActivityType
 } = require('discord.js');
 const config = require('./config.js');
 const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent] });
 const TOKEN = config.token;
 const STATUTS = config.statuts
+const log = (...args) => console.log(new Date().toISOString(), ...args);
 
 client.once('ready', () => {
-    console.log(`Connecté en tant que ${client.user.tag}`);
+    log(`Connecté en tant que ${client.user.tag}`);
     client.user.setPresence({
         activities: [{ name: STATUTS, type: ActivityType.Listening }],
-        status: 'dnd', 
+        status: 'dnd',
     });
 });
 
@@ -117,10 +118,11 @@ client.on('interactionCreate', async (interaction) => {
 client.on('messageCreate', async (message) => {
     if (message.content === config.commands) {
         if (message.author.bot) return;
+        log(`Affichage du panel demandé par ${message.author.tag}`);
 
         const embed = new EmbedBuilder()
             .setTitle('Support')
-            .setColor('#808080') 
+            .setColor('#808080')
             .setImage(config.panelImage);
 
         // Menu de sélection pour le recrutement
