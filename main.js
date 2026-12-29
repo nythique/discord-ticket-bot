@@ -1,6 +1,6 @@
-const { 
-    Client, GatewayIntentBits, EmbedBuilder, ActionRowBuilder, 
-    StringSelectMenuBuilder, ActivityType 
+const {
+    Client, GatewayIntentBits, EmbedBuilder, ActionRowBuilder,
+    StringSelectMenuBuilder, ActivityType
 } = require('discord.js');
 const config = require('./config.js');
 const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent] });
@@ -11,7 +11,7 @@ client.once('ready', () => {
     console.log(`Connecté en tant que ${client.user.tag}`);
     client.user.setPresence({
         activities: [{ name: STATUTS, type: ActivityType.Listening }],
-        status: 'dnd', 
+        status: 'dnd',
     });
 });
 
@@ -32,17 +32,20 @@ client.on('interactionCreate', async (interaction) => {
                 await interaction.reply({ content: "Erreur : impossible de créer un ticket ici. Utilise cette commande dans un salon textuel du serveur.", ephemeral: true });
                 return;
       }
-            const thread = await interaction.channel.threads.create({
-                name: `ticket-${interaction.user.username}`,
-                autoArchiveDuration: 60,
-                reason: 'Ticket support',
-                type: 12 // ChannelType.PrivateThread
-            });
-            // Donne l'accès au créateur du ticket (normalement automatique, mais on le force)
-            await thread.members.add(interaction.user.id);
-
-            await thread.send(`Bonjour ${interaction.user}, merci d'expliquer clairement votre demande. Un membre du staff va vous répondre ici.`);
-            await interaction.reply({ content: "Votre ticket a été créé !", ephemeral: true });
+            try {
+                const thread = await interaction.channel.threads.create({
+                    name: `ticket-${interaction.user.username}`,
+                    autoArchiveDuration: 60,
+                    reason: 'Ticket support',
+                    type: 12 // ChannelType.PrivateThread
+                });
+                await thread.members.add(interaction.user.id);
+                await thread.send(`Bonjour ${interaction.user}, merci d'expliquer clairement votre demande. Un membre du staff va vous répondre ici.`);
+                await interaction.reply({ content: "Votre ticket a été créé !", ephemeral: true });
+            } catch (error) {
+                console.error('Erreur lors de la création du ticket :', error);
+                await interaction.reply({ content: "Erreur : impossible de créer le ticket pour le moment.", ephemeral: true });
+            }
         } else if (interaction.values[0] === 'faq') {
             await interaction.reply({
                 content: `FAQ :\n- Les tickets sont traités du lundi au vendredi.\n- Merci de patienter après votre demande.`,
@@ -120,7 +123,7 @@ client.on('messageCreate', async (message) => {
 
         const embed = new EmbedBuilder()
             .setTitle('Support')
-            .setColor('#808080') 
+            .setColor('#808080')
             .setImage(config.panelImage);
 
         // Menu de sélection pour le recrutement
